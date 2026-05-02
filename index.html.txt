@@ -1,0 +1,132 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+export default function App() {
+  const [movies, setMovies] = useState([
+    { id: 1, title: "Action Movie", price: 2000, genre: "Action", poster: "https://picsum.photos/300/180?1", actors: ["John Doe", "Mike Lee"] },
+    { id: 2, title: "Comedy Movie", price: 1500, genre: "Comedy", poster: "https://picsum.photos/300/180?2", actors: ["Tom Jerry"] },
+    { id: 3, title: "Horror Movie", price: 2500, genre: "Horror", poster: "https://picsum.photos/300/180?3", actors: ["Ghost King"] }
+  ]);
+
+  const [admin, setAdmin] = useState(false);
+  const [cart, setCart] = useState(null);
+
+  const [form, setForm] = useState({ title: "", price: "", genre: "", poster: "" });
+
+  function buy(movie) {
+    setCart(movie);
+  }
+
+  function addMovie() {
+    if (!form.title) return;
+    setMovies([
+      ...movies,
+      {
+        id: Date.now(),
+        title: form.title,
+        price: Number(form.price),
+        genre: form.genre,
+        poster: form.poster || "https://picsum.photos/300/180",
+        actors: []
+      }
+    ]);
+    setForm({ title: "", price: "", genre: "", poster: "" });
+  }
+
+  function removeMovie(id) {
+    setMovies(movies.filter(m => m.id !== id));
+  }
+
+  return (
+    <div className="min-h-screen bg-black text-white">
+
+      {/* NAV */}
+      <div className="flex justify-between p-4 bg-zinc-900">
+        <h1 className="text-xl font-bold">🎬 KOAP NETFLIX STORE</h1>
+        <Button onClick={() => setAdmin(!admin)}>
+          {admin ? "User Mode" : "Admin Panel"}
+        </Button>
+      </div>
+
+      {/* HERO */}
+      <div className="text-center p-10 bg-gradient-to-r from-red-600 to-black">
+        <h2 className="text-3xl font-bold">Unlimited Movies & Actors</h2>
+        <p className="text-gray-300">Netflix Style UI Demo</p>
+      </div>
+
+      {/* ADMIN PANEL */}
+      {admin && (
+        <div className="p-4 bg-zinc-800">
+          <h2 className="text-lg font-bold mb-2">🔐 Admin Panel</h2>
+
+          <input placeholder="Title" className="p-2 m-1 text-black" value={form.title}
+            onChange={e => setForm({ ...form, title: e.target.value })} />
+
+          <input placeholder="Price" className="p-2 m-1 text-black" value={form.price}
+            onChange={e => setForm({ ...form, price: e.target.value })} />
+
+          <input placeholder="Genre" className="p-2 m-1 text-black" value={form.genre}
+            onChange={e => setForm({ ...form, genre: e.target.value })} />
+
+          <input placeholder="Poster URL" className="p-2 m-1 text-black" value={form.poster}
+            onChange={e => setForm({ ...form, poster: e.target.value })} />
+
+          <Button onClick={addMovie}>➕ Add Movie</Button>
+        </div>
+      )}
+
+      {/* MOVIE LIST */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4">
+        {movies.map(movie => (
+          <Card key={movie.id} className="bg-zinc-900">
+            <img src={movie.poster} className="w-full h-40 object-cover" />
+            <CardContent>
+              <h3 className="text-lg font-bold">{movie.title}</h3>
+              <p>{movie.genre}</p>
+              <p className="text-green-400">{movie.price} Ks</p>
+
+              {/* ACTORS */}
+              <p className="text-sm text-gray-400">
+                Actors: {movie.actors.join(", ") || "N/A"}
+              </p>
+
+              <Button onClick={() => buy(movie)}>Buy</Button>
+
+              {admin && (
+                <Button onClick={() => removeMovie(movie.id)} className="ml-2 bg-red-600">
+                  Delete
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* CHECKOUT MODAL */}
+      {cart && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center">
+          <div className="bg-white text-black p-6 rounded-xl w-80">
+            <h2 className="text-xl font-bold">Checkout</h2>
+            <p>{cart.title}</p>
+            <p>{cart.price} Ks</p>
+
+            <div className="mt-3 space-y-2">
+              <Button className="w-full bg-green-600">💳 KBZPay</Button>
+              <Button className="w-full bg-blue-600">💳 WavePay</Button>
+              <Button className="w-full" onClick={() => setCart(null)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* FOOTER */}
+      <div className="text-center p-4 text-gray-500">
+        © 2026 KOAP Netflix Store
+      </div>
+
+    </div>
+  );
+}
